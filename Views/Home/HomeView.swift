@@ -2,6 +2,9 @@ import SwiftUI
 
 struct HomeView: View {
     @StateObject private var viewModel = HomeViewModel()
+    @StateObject private var focusViewModel = FocusViewModel()
+    @State private var showStartFocusSheet = false
+    @State private var showSessionView = false
     
     var body: some View {
         ScrollView {
@@ -31,7 +34,7 @@ struct HomeView: View {
                 
                 // Large circular "Start Focus" button
                 Button(action: {
-                    // TODO: Open Start Focus sheet
+                    showStartFocusSheet = true
                 }) {
                     Text("Start Focus")
                         .font(.system(size: 20, weight: .semibold))
@@ -59,6 +62,22 @@ struct HomeView: View {
             .padding(.vertical)
         }
         .background(Theme.background)
+        .sheet(isPresented: $showStartFocusSheet) {
+            StartFocusSheet(viewModel: focusViewModel) {
+                // Handle focus session start
+                showStartFocusSheet = false
+                showSessionView = true
+            }
+        }
+        .fullScreenCover(isPresented: $showSessionView) {
+            SessionViewContainer(viewModel: focusViewModel)
+        }
+        .onChange(of: showStartFocusSheet) { oldValue, newValue in
+            // Reset ViewModel when sheet is presented
+            if newValue {
+                focusViewModel.reset()
+            }
+        }
     }
 }
 
